@@ -1,6 +1,6 @@
 {
   "name": "net.vviw.face-emo-preview-bridge",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "displayName": "FaceEmo Preview Bridge",
   "description": "Editor-only material preview bridge from NDMF to FaceEmo thumbnails and expression previews.",
   "unity": "2022.3",
@@ -9,7 +9,7 @@
     "url": "https://github.com/mia2viw"
   },
   "documentationUrl": "https://github.com/mia2viw/net.vviw.face-emo-preview-bridge#readme",
-  "url": "https://github.com/mia2viw/net.vviw.face-emo-preview-bridge/releases/download/v0.1.0/net.vviw.face-emo-preview-bridge-0.1.0.zip",
+  "url": "https://github.com/mia2viw/net.vviw.face-emo-preview-bridge/releases/download/v0.1.1/net.vviw.face-emo-preview-bridge-0.1.1.zip",
   "repo": "https://mia2viw.github.io/vpm-repos/index.json",
   "vpmDependencies": {
     "com.vrchat.avatars": ">=3.10.6",
