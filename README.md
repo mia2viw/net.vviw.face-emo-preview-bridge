@@ -6,7 +6,26 @@ UPM ID: `net.vviw.face-emo-preview-bridge`
 
 ## 導入
 
-FaceEmo 1.7.0以降、NDMF 1.10以降、VRChat SDK（0Harmony.dllを含む）を先に導入してください。本拡張はこれらを同梱せず、依存パッケージの自動導入も行いません。
+### ALCOM / VCC（推奨）
+
+リポジトリ追加で次のURLを登録し、アバタープロジェクトのパッケージ管理から **FaceEmo Preview Bridge** を追加してください。
+
+```text
+https://mia2viw.github.io/vpm-repos/index.json
+```
+
+[配布ページからALCOM / VCCへ追加](https://mia2viw.github.io/vpm-repos/)
+
+依存するFaceEmoとNDMFの公式リポジトリも必要です。
+
+- FaceEmo: https://suzuryg.github.io/vpm-repos/vpm.json
+- NDMF: https://vpm.nadena.dev/vpm.json
+
+VPM依存情報は、FaceEmo 1.7.0以降、NDMF 1.10以降、VRChat Avatars SDK 3.10.6以降を指定しています。SDKはこのプロジェクトで確認したバージョンを下限にしています。依存物のバージョン変更は、ALCOM / VCCが示す変更内容を確認して適用してください。本拡張に依存パッケージやDLLは同梱していません。
+
+### Unity Package Managerから導入
+
+VPM依存物はUnity Package Managerからは自動導入されません。上記の依存パッケージを先に導入してください。
 
 UnityのPackage Managerから `Add package from git URL...` を選び、次のURLを指定します。
 

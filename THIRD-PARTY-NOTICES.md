@@ -15,3 +15,7 @@
 アバター・テクスチャ・シェーダー等の個別素材の再配布許諾は本拡張が付与するものではありません。本拡張にそれらの素材は含めません。生成したメニューアイコンの配布条件は使用素材の規約に従ってください。
 
 本拡張の自作コードへMIT等の公開ライセンスを指定していません。第三者のMITライセンスは各第三者部分に対するものです。
+
+## VPM配布
+
+[VRChat公式のパッケージ形式](https://vcc.docs.vrchat.com/vpm/packages/)と[リポジトリ形式](https://vcc.docs.vrchat.com/vpm/repos/)を2026-12-08に確認しました。独自パッケージのZIPとmanifestだけをGitHub Releasesへ配置し、既存のVIWTools VPM一覧から参照します。第三者のパッケージを再梱包・再配布せず、依存IDと公式リポジトリの案内のみを記載します。配布ZIPのSHA256はVPM一覧の生成時に付与します。GitHubへの公開は[GitHub利用規約](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)に従い、自作部分の公開ライセンスは別途選定するまで追加しません。
