@@ -1,0 +1,9 @@
+{
+  "name": "net.vviw.face-emo-preview-bridge.Editor",
+  "rootNamespace": "Vviw.FaceEmoPreviewBridge",
+  "references": [],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["0Harmony.dll"],
+  "autoReferenced": false
+}

@@ -1,0 +1,11 @@
+{
+  "name": "net.vviw.face-emo-preview-bridge",
+  "version": "0.1.0",
+  "displayName": "FaceEmo Preview Bridge",
+  "description": "Editor-only material preview bridge from NDMF to FaceEmo thumbnails and expression previews.",
+  "unity": "2022.3",
+  "vpmDependencies": {
+    "jp.suzuryg.face-emo": ">=1.7.0",
+    "nadena.dev.ndmf": ">=1.10.0"
+  }
+}

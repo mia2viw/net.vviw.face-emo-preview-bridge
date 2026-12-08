@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+*.csproj
+*.sln
+.vs/
+.vscode/
+Library/
+Temp/
+Logs/
+obj/
+bin/
