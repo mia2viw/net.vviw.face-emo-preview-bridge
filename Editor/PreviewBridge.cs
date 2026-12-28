@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Vviw.FaceEmoPreviewBridge
 {
-    // No runtime component or build plugin: only FaceEmo's temporary display copies are written.
+    // No runtime component or build plugin: only temporary Editor preview copies are written.
     [InitializeOnLoad]
     internal static class PreviewBridge
     {
@@ -25,7 +25,9 @@ namespace Vviw.FaceEmoPreviewBridge
         private static double nextPoll;
         private static bool warned;
         private static bool installed;
-        private static bool Enabled => EditorPrefs.GetBool(Id + ".enabled", true);
+        private static bool refreshRequested;
+        private static GameObject previousReference;
+        internal static bool Enabled => EditorPrefs.GetBool(Id + ".enabled", true);
 
         static PreviewBridge()
         {
@@ -54,13 +56,17 @@ namespace Vviw.FaceEmoPreviewBridge
                     throw new NotSupportedException("対応するプレビューAPIを確認できませんでした。");
 
                 Patcher.Patch(render, prefix: Hook(nameof(BeforeThumbnail)));
+                Patcher.Patch(render, postfix: Hook(nameof(AfterThumbnail)));
                 Patcher.Patch(fetch, postfix: Hook(nameof(AfterFetch)));
                 Patcher.Patch(sample, prefix: Hook(nameof(BeforeSample)));
                 foreach (var constructor in AccessTools.GetDeclaredConstructors(drawer))
                     if (!constructor.IsStatic) Patcher.Patch(constructor, postfix: Hook(nameof(AfterDrawerCreated)));
                 installed = true;
+                LocalReferencePreview.Install(Patcher);
                 Menu.SetChecked(EnabledMenu, Enabled);
                 EditorApplication.update += Poll;
+                EditorApplication.projectChanged += RequestRealtimeRefresh;
+                Undo.undoRedoPerformed += RequestRealtimeRefresh;
             }
             catch (Exception ex)
             {
@@ -71,17 +77,35 @@ namespace Vviw.FaceEmoPreviewBridge
 
         private static HarmonyMethod Hook(string method) => new HarmonyMethod(typeof(PreviewBridge), method);
 
-        private static void AfterDrawerCreated(object __instance) => Track(Drawers, __instance);
-
-        private static void BeforeThumbnail(object __instance, GameObject animatorRoot)
+        private static void AfterDrawerCreated(object __instance)
         {
+            Track(Drawers, __instance);
+            RequestRealtimeRefresh();
+        }
+
+        private static void BeforeThumbnail(object __instance, string clipGUID, GameObject animatorRoot, out Texture2D __state)
+        {
+            var cache = AccessTools.Field(__instance.GetType(), "_cache")?.GetValue(__instance) as Dictionary<string, Texture2D>;
+            __state = cache != null && !string.IsNullOrEmpty(clipGUID) && cache.TryGetValue(clipGUID, out var previous) ? previous : null;
             ApplySafely(__instance, "_aV3Setting", animatorRoot);
+        }
+
+        private static void AfterThumbnail(object __instance, Texture2D __result, Texture2D __state)
+        {
+            // Live refresh replaces temporary textures repeatedly. Embedded menu icons
+            // and imported assets remain owned by Unity's AssetDatabase.
+            if (__state == null || __state == __result || EditorUtility.IsPersistent(__state)) return;
+            var type = __instance.GetType();
+            if (__state == AccessTools.Field(type, "_hourglassIcon")?.GetValue(__instance) as Texture2D
+                || __state == AccessTools.Field(type, "_errorIcon")?.GetValue(__instance) as Texture2D) return;
+            UnityEngine.Object.DestroyImmediate(__state);
         }
 
         private static void AfterFetch(object __instance)
         {
             Track(Samplers, __instance);
             BeforeSample(__instance);
+            RequestRealtimeRefresh();
         }
 
         private static void BeforeSample(object __instance)
@@ -173,13 +197,16 @@ namespace Vviw.FaceEmoPreviewBridge
         {
             if (!installed || EditorApplication.timeSinceStartup < nextPoll
                 || EditorApplication.isPlayingOrWillChangePlaymode) return;
-            nextPoll = EditorApplication.timeSinceStartup + 1;
+            nextPoll = EditorApplication.timeSinceStartup + 0.25;
             try
             {
                 var map = GetMap();
                 if (Drawers.Count == 0 && Samplers.Count == 0) return;
                 var appearance = AppearanceHash(map);
-                if (ReferenceEquals(previousMap, map) && previousAppearance == appearance) return;
+                var reference = LocalReferencePreview.Reference;
+                if (!refreshRequested && previousReference == reference && ReferenceEquals(previousMap, map) && previousAppearance == appearance) return;
+                refreshRequested = false;
+                previousReference = reference;
                 previousMap = map;
                 previousAppearance = appearance;
                 Refresh();
@@ -197,17 +224,28 @@ namespace Vviw.FaceEmoPreviewBridge
                 foreach (var pair in map)
                 {
                     if (pair.Value == null) continue;
+                    var reference = LocalReferencePreview.Reference;
+                    if (reference != null && (pair.Key == null || !pair.Key.transform.IsChildOf(reference.transform))) continue;
                     hash = hash * 31 + pair.Value.GetInstanceID();
                     foreach (var material in pair.Value.sharedMaterials)
                     {
                         if (material == null || !seen.Add(material)) continue;
                         hash = hash * 31 + material.GetInstanceID();
                         hash = hash * 31 + (int)material.ComputeCRC();
+                        foreach (var property in material.GetTexturePropertyNameIDs())
+                        {
+                            var texture = material.GetTexture(property);
+                            if (texture == null) continue;
+                            hash = hash * 31 + texture.GetInstanceID();
+                            hash = hash * 31 + (int)texture.updateCount;
+                        }
                     }
                 }
                 return hash;
             }
         }
+
+        internal static void RequestRealtimeRefresh() => refreshRequested = true;
 
         [MenuItem(EnabledMenu)]
         private static void Toggle()

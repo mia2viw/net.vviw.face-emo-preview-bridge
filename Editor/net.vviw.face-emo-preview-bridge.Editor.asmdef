@@ -1,9 +1,9 @@
 {
   "name": "net.vviw.face-emo-preview-bridge.Editor",
   "rootNamespace": "Vviw.FaceEmoPreviewBridge",
-  "references": [],
+  "references": ["nadena.dev.ndmf"],
   "includePlatforms": ["Editor"],
   "overrideReferences": true,
-  "precompiledReferences": ["0Harmony.dll"],
+  "precompiledReferences": ["0Harmony.dll", "System.Collections.Immutable.dll"],
   "autoReferenced": false
 }

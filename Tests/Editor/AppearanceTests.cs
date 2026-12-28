@@ -45,6 +45,74 @@ namespace Vviw.FaceEmoPreviewBridge.Tests
         }
 
         [Test]
+        public void InactiveReferencePreservesDisabledChildrenAndSceneFlags()
+        {
+            var root = Own(new GameObject("Reference"));
+            var enabledChild = new GameObject("Enabled");
+            enabledChild.transform.SetParent(root.transform);
+            var disabledChild = new GameObject("Disabled");
+            disabledChild.transform.SetParent(root.transform);
+            disabledChild.SetActive(false);
+            root.SetActive(false);
+            Assert.That(LocalReferencePreview.IsActiveBelowReference(enabledChild.transform, root.transform), Is.True);
+            Assert.That(LocalReferencePreview.IsActiveBelowReference(disabledChild.transform, root.transform), Is.False);
+            Assert.That(root.activeSelf, Is.False);
+            Assert.That(disabledChild.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void ReferenceMatchingRequiresSameMeshAndPreservesDuplicateNames()
+        {
+            var source = Own(new GameObject("Reference"));
+            var target = Own(new GameObject("Variant"));
+            var material = Material(Color.blue);
+            var mesh = Own(new Mesh());
+            var first = Renderer(source, "Body", material);
+            var second = Renderer(source, "Body", material);
+            var targetFirst = Renderer(target, "Body", material);
+            foreach (var r in new[] { first, second, targetFirst }) r.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            Assert.That(LocalReferencePreview.RendererKey(first, source.transform),
+                Is.EqualTo(LocalReferencePreview.RendererKey(targetFirst, target.transform)));
+            Assert.That(LocalReferencePreview.RendererKey(first, source.transform),
+                Is.Not.EqualTo(LocalReferencePreview.RendererKey(second, source.transform)));
+            Assert.That(LocalReferencePreview.Compatible(first, targetFirst), Is.True);
+            targetFirst.GetComponent<MeshFilter>().sharedMesh = Own(new Mesh());
+            Assert.That(LocalReferencePreview.Compatible(first, targetFirst), Is.False);
+        }
+
+        [Test]
+        public void ReferenceColorsChangeOnlyProxiesAndDisposeOnlyOwnedMaterials()
+        {
+            var root = Own(new GameObject("Fixture"));
+            var blue = Material(Color.blue);
+            var red = Material(Color.red);
+            var source = Renderer(root, "Source", blue);
+            var target = Renderer(root, "Target", blue);
+            var sourceProxy = Renderer(root, "SourceProxy", red);
+            var targetProxy = Renderer(root, "TargetProxy", blue);
+            var pairs = new[] { (source as UnityEngine.Renderer, sourceProxy as UnityEngine.Renderer),
+                (target as UnityEngine.Renderer, targetProxy as UnityEngine.Renderer) };
+            var node = new LocalReferencePreview.ReferenceColorsNode(source, pairs);
+            var ownedMaterial = targetProxy.sharedMaterial;
+            try
+            {
+                Assert.That(ownedMaterial.color, Is.EqualTo(Color.red));
+                Assert.That(ownedMaterial, Is.Not.SameAs(red));
+                // Texture preview nodes can restore their own arrays before our OnFrame.
+                targetProxy.sharedMaterial = blue;
+                node.OnFrame(target, targetProxy);
+                Assert.That(targetProxy.sharedMaterial, Is.SameAs(ownedMaterial));
+                Assert.That(source.sharedMaterial, Is.SameAs(blue));
+                Assert.That(target.sharedMaterial, Is.SameAs(blue));
+                Assert.That(sourceProxy.sharedMaterial, Is.SameAs(red));
+            }
+            finally { node.Dispose(); }
+            Assert.That(ownedMaterial == null, Is.True);
+            Assert.That(red != null, Is.True);
+            Assert.That(blue != null, Is.True);
+        }
+
+        [Test]
         public void CopiesPreviewAppearanceWithoutChangingOriginalOrMesh()
         {
             var source = Own(new GameObject("Source"));

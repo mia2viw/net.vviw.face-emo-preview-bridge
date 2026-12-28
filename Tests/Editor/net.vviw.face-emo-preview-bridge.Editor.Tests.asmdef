@@ -1,6 +1,6 @@
 {
   "name": "net.vviw.face-emo-preview-bridge.Editor.Tests",
-  "references": ["net.vviw.face-emo-preview-bridge.Editor"],
+  "references": ["net.vviw.face-emo-preview-bridge.Editor", "nadena.dev.ndmf"],
   "includePlatforms": ["Editor"],
   "optionalUnityReferences": ["TestAssemblies"],
   "autoReferenced": false
